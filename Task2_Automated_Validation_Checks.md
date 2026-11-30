@@ -1,0 +1,12 @@
+# Task 2: Develop Automated Validation Checks
+
+Automated CI checks aligned with the criteria defined in **Task 1** (including sample run results for a CI build):
+
+| Quality attribute | Automated validation check | Expected result | Actual result | Pass/Fail |
+| :--- | :--- | :--- | :--- | :--- |
+| Functional correctness | Run automated integration test `test_reject_incomplete_interview_submission` sending `POST /api/interviews` with missing required fields (`recording_date` and `summary`). | API returns HTTP `400 Bad Request`, lists missing required fields, and database record count remains unchanged. | API returned HTTP `400 Bad Request` with missing field errors; zero incomplete records were inserted. | Pass |
+| Security | Run automated security test `test_block_publish_without_consent` attempting `PATCH /api/interviews/{id}/publish` on an interview with `permission_granted = false`. | API rejects the request with HTTP `403 Forbidden` and keeps interview status as `draft` or `private`. | API returned HTTP `403 Forbidden`, and interview status remained `private`. | Pass |
+| Security | Run automated search access test `test_public_search_excludes_private_interviews` querying `GET /api/search?q=history` as an unauthenticated public client when both public and private matching interviews exist. | Search response includes only public, consented interviews and excludes every private or unapproved record. | Search response returned 12 public interviews and 0 private interviews. | Pass |
+| Performance | Run automated k6/JMeter load benchmark `perf_search_50k_records` with 50 concurrent virtual users searching across 50,000 seed interviews. | `p95` response latency is less than or equal to 500 ms and HTTP error rate is 0%. | Measured `p95` response latency was 218 ms with 0% HTTP errors. | Pass |
+| Reliability | Execute automated regression suite (`pytest` / JUnit / API contract tests) covering interview CRUD, permissions, search indexing, and error handling. | All regression test cases pass without runtime errors or unexpected status codes. | 148 of 148 regression tests passed with zero errors. | Pass |
+| Maintainability | Run automated static analyzer and linter (`ruff`/`ESLint`/`SonarQube` check) and coverage gate on pull request changes. | Zero lint errors, zero critical/high code smells, and test coverage on changed files is at least 80%. | Zero lint errors, 0 critical issues, and 87% coverage on changed files. | Pass |
